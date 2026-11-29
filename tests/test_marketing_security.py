@@ -141,10 +141,13 @@ class MarketingSecurityTests(unittest.TestCase):
         app_policy = (APP / "SECURITY.md").read_text(encoding="utf-8")
         for policy in (root_policy, app_policy):
             with self.subTest(policy="security documentation"):
-                self.assertIn("Django 5.2.19", policy)
+                self.assertIn("Django 6.1.3", policy)
+                self.assertNotIn("Django 5.2.19", policy)
                 self.assertIn("Python 3.12", policy)
                 self.assertNotIn("Django 4.1", policy)
                 self.assertNotIn("Python 3.10", policy)
+        requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("Django==6.1.3", requirements)
         self.assertIn("issues/21", root_policy)
         self.assertIn("issues/21", app_policy)
 

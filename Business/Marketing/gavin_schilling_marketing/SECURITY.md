@@ -2,7 +2,7 @@
 
 ## Current runtime and compatibility baseline
 
-The current application baseline is Django 5.2.19 with Python 3.12 CI, using the repository-root `requirements.txt`. GitHub Actions installs the pinned dependencies and runs source checks, Django system and deployment checks, migration consistency checks, application tests, and a scoped local-development container smoke check.
+The current application baseline is Django 6.1.3 with Python 3.12 CI, using the repository-root `requirements.txt`. GitHub Actions installs the pinned dependencies and runs source checks, Django system and deployment checks, migration consistency checks, application tests, and a scoped local-development container smoke check. A separate read-only weekly `pip-audit` workflow scans the direct and transitive dependencies in that requirements file.
 
 The actively imported model fields and historical migrations use third-party field packages. The current direct pins include:
 
