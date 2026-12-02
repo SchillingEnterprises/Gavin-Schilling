@@ -94,9 +94,108 @@ class MarketingSecurityTests(unittest.TestCase):
             with self.subTest(item=item):
                 self.assertIn(item, SETTINGS)
 
+    def load_database_configuration(self, debug, environment):
+        """Execute the real database policy helper without loading Django."""
+        tree = ast.parse(SETTINGS)
+        function = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "database_configuration"
+        )
+        module = ast.Module(body=[function], type_ignores=[])
+        namespace = {"ImproperlyConfigured": ValueError}
+        exec(
+            compile(module, str(APP / "gavin_schilling_marketing/settings.py"), "exec"),
+            namespace,
+        )
+        return namespace["database_configuration"](debug, environment, ROOT)
+
     def test_database_path_is_environment_configurable_for_isolated_ci(self):
-        self.assertIn('"DJANGO_DB_NAME"', SETTINGS)
-        self.assertIn("Business/Marketing/gavin_schilling_marketing/db.sqlite3", SETTINGS)
+        database = self.load_database_configuration(
+            True, {"DJANGO_DB_NAME": "/tmp/gavin-marketing-test.sqlite3"}
+        )
+        self.assertEqual(database["default"]["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(database["default"]["NAME"], "/tmp/gavin-marketing-test.sqlite3")
+        self.assertEqual(database["default"]["OPTIONS"], {"timeout": 20})
+
+    def test_sqlite_is_rejected_when_debug_is_disabled(self):
+        with self.assertRaisesRegex(
+            ValueError, "DJANGO_DB_ENGINE=postgresql.*required when DJANGO_DEBUG is false"
+        ):
+            self.load_database_configuration(False, {})
+
+    def test_production_postgresql_requires_connection_values_and_verified_tls(self):
+        base = {
+            "DJANGO_DB_ENGINE": "postgresql",
+            "DJANGO_DB_NAME": "marketing_test",
+            "DJANGO_DB_USER": "ci_user",
+            "DJANGO_DB_PASSWORD": "test-only-password",
+            "DJANGO_DB_HOST": "db.example.test",
+        }
+        database = self.load_database_configuration(False, base)["default"]
+        self.assertEqual(database["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual(database["NAME"], "marketing_test")
+        self.assertEqual(database["PORT"], "5432")
+        self.assertEqual(database["CONN_MAX_AGE"], 60)
+        self.assertTrue(database["CONN_HEALTH_CHECKS"])
+        self.assertEqual(database["OPTIONS"], {"sslmode": "verify-full"})
+
+        custom_tls = self.load_database_configuration(
+            False,
+            {
+                **base,
+                "DJANGO_DB_PORT": "6432",
+                "DJANGO_DB_SSLMODE": "verify-ca",
+                "DJANGO_DB_SSLROOTCERT": "/etc/ssl/certs/managed-db-ca.pem",
+                "DJANGO_DB_CONN_MAX_AGE": "120",
+            },
+        )["default"]
+        self.assertEqual(custom_tls["PORT"], "6432")
+        self.assertEqual(custom_tls["CONN_MAX_AGE"], 120)
+        self.assertEqual(
+            custom_tls["OPTIONS"],
+            {
+                "sslmode": "verify-ca",
+                "sslrootcert": "/etc/ssl/certs/managed-db-ca.pem",
+            },
+        )
+
+        for missing_name in ("DJANGO_DB_NAME", "DJANGO_DB_USER", "DJANGO_DB_PASSWORD", "DJANGO_DB_HOST"):
+            with self.subTest(missing=missing_name):
+                missing = {**base}
+                del missing[missing_name]
+                with self.assertRaisesRegex(ValueError, missing_name):
+                    self.load_database_configuration(False, missing)
+
+    def test_production_database_rejects_unverified_tls_invalid_ports_and_engines(self):
+        base = {
+            "DJANGO_DB_ENGINE": "postgresql",
+            "DJANGO_DB_NAME": "marketing_test",
+            "DJANGO_DB_USER": "ci_user",
+            "DJANGO_DB_PASSWORD": "test-only-password",
+            "DJANGO_DB_HOST": "db.example.test",
+        }
+        for invalid in (
+            {"DJANGO_DB_SSLMODE": "disable"},
+            {"DJANGO_DB_SSLMODE": "prefer"},
+            {"DJANGO_DB_SSLMODE": "require"},
+            {"DJANGO_DB_PORT": "not-a-port"},
+            {"DJANGO_DB_PORT": "70000"},
+            {"DJANGO_DB_PORT": "0"},
+            {"DJANGO_DB_CONN_MAX_AGE": "-1"},
+            {"DJANGO_DB_CONN_MAX_AGE": "3601"},
+            {"DJANGO_DB_ENGINE": "mysql"},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    self.load_database_configuration(False, {**base, **invalid})
+
+    def test_production_security_workflow_checks_security_tags_without_connecting_to_database(self):
+        workflow = (
+            ROOT / ".github" / "workflows" / "marketing-security.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("DJANGO_DB_ENGINE: postgresql", workflow)
+        self.assertIn("DJANGO_DB_SSLMODE: verify-full", workflow)
+        self.assertIn("check --deploy --tag security --fail-level ERROR", workflow)
 
     def test_google_key_comes_from_environment(self):
         self.assertIn('os.environ.get("GOOGLE_API_KEY", "")', CREDENTIALS)
