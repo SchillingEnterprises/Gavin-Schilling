@@ -27,6 +27,7 @@ class PageAudit(HTMLParser):
         self.images_without_alt = []
         self.external_blank_links_without_noopener = []
         self.content_security_policies = []
+        self.content_security_policies = []
         self.lang = None
         self.title_seen = False
         self.viewport_seen = False
@@ -41,6 +42,8 @@ class PageAudit(HTMLParser):
             self._in_title = True
         if tag == "meta" and attrs.get("name", "").lower() == "viewport":
             self.viewport_seen = True
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
+            self.content_security_policies.append(attrs.get("content", ""))
         if tag == "meta" and attrs.get("http-equiv", "").lower() == "content-security-policy":
             self.content_security_policies.append(attrs.get("content", ""))
         if tag == "main":
@@ -114,6 +117,36 @@ class PublicWebsiteTests(unittest.TestCase):
                 self.assertNotRegex(html, r"<script\\b(?![^>]*\\bsrc=)[^>]*>")
                 self.assertNotRegex(html, r"\\sstyle\\s*=")
                 self.assertNotRegex(html, r"\\son[a-z]+\\s*=")
+
+    def test_all_published_pages_have_restrictive_same_origin_csp(self):
+        expected = {
+            "default-src": ["'none'"],
+            "base-uri": ["'none'"],
+            "connect-src": ["'none'"],
+            "font-src": ["'self'"],
+            "form-action": ["'none'"],
+            "frame-src": ["'none'"],
+            "img-src": ["'self'"],
+            "object-src": ["'none'"],
+            "script-src": ["'self'"],
+            "style-src": ["'self'"],
+        }
+        for page in PUBLIC_PAGES:
+            html = page.read_text(encoding="utf-8")
+            parser = PageAudit()
+            parser.feed(html)
+            with self.subTest(page=page.relative_to(ROOT)):
+                self.assertEqual(len(parser.content_security_policies), 1)
+                directives = {}
+                for directive in parser.content_security_policies[0].split(";"):
+                    parts = directive.strip().split()
+                    if parts:
+                        directives[parts[0]] = parts[1:]
+                self.assertEqual(directives, expected)
+                self.assertNotRegex(html, r"<style\b")
+                self.assertNotRegex(html, r"<script\b(?![^>]*\bsrc=)[^>]*>")
+                self.assertNotRegex(html, r"\sstyle\s*=")
+                self.assertNotRegex(html, r"\son[a-z]+\s*=")
 
     def test_all_local_links_and_assets_resolve_inside_repository(self):
         failures = []
