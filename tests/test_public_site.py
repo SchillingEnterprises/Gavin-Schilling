@@ -110,10 +110,10 @@ class PublicWebsiteTests(unittest.TestCase):
                     if parts:
                         directives[parts[0]] = parts[1:]
                 self.assertEqual(directives, expected)
-                self.assertNotRegex(html, r"<style\\b")
-                self.assertNotRegex(html, r"<script\\b(?![^>]*\\bsrc=)[^>]*>")
-                self.assertNotRegex(html, r"\\sstyle\\s*=")
-                self.assertNotRegex(html, r"\\son[a-z]+\\s*=")
+                self.assertNotRegex(html, r"<style\b")
+                self.assertNotRegex(html, r"<script\b(?![^>]*\bsrc=)[^>]*>")
+                self.assertNotRegex(html, r"\sstyle\s*=")
+                self.assertNotRegex(html, r"\son[a-z]+\s*=")
 
     def test_all_local_links_and_assets_resolve_inside_repository(self):
         failures = []
