@@ -40,6 +40,10 @@ Before any future payroll or SSN workflow is implemented, require a separate law
 - The example environment file contains placeholders only; it is not loaded automatically by Django.
 - GitHub Actions uses disposable CI database paths and does not need or inspect the tracked SQLite database.
 
+## Production database boundary
+
+SQLite is permitted only when `DJANGO_DEBUG=true`. With `DJANGO_DEBUG=false`, startup requires PostgreSQL 15+ and non-empty database name, user, password, and host settings. PostgreSQL connections default to `verify-full`; only `verify-ca` and `verify-full` are accepted. Port and persistent-connection lifetime values are range-checked, and an optional CA certificate can be supplied through `DJANGO_DB_SSLROOTCERT`. Psycopg 3 with its binary extra is pinned in the repository-root requirements. CI runs application tests against disposable SQLite and checks the production security settings without connecting to a database.
+
 ## Deployment boundary
 
 The Docker image is for local development only. No production deployment, managed persistent database, verified host configuration, backup/restore process, monitoring, or operational ownership is provided. Do not deploy the app with real payroll, employee, client, or other sensitive personal data. Keep the SSN intake disabled unless a separately reviewed and approved system replaces this prototype.
