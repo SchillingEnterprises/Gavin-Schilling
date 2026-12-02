@@ -8,7 +8,7 @@ Keep the root Pages site separate from the nested Django application. The Django
 
 ## Current application security baseline
 
-The nested marketing application currently pins Django 6.1.3 and is tested by GitHub Actions on Python 3.12. Its CI checks source compilation, environment-driven security settings, Django system and deployment checks, migration consistency, application tests, and a scoped local-development container smoke check. A separate read-only weekly `pip-audit` workflow scans the pinned direct and transitive requirements. Passing CI is not a production-readiness approval.
+The nested marketing application currently pins Django 6.1.3 and is tested by GitHub Actions on Python 3.12. Its CI checks source compilation, environment-driven security settings, Django system and deployment checks, migration consistency, application tests, and a scoped local-development container smoke check. A separate read-only weekly `pip-audit` workflow scans the pinned direct and transitive requirements. When `DJANGO_DEBUG=false`, the settings now reject SQLite and require PostgreSQL with certificate-verifying TLS (`verify-ca` or `verify-full`); SQLite remains available only for local development and CI. Passing CI is not a production-readiness approval.
 
 ## Sensitive data and payroll
 

@@ -6,6 +6,7 @@ django-localflavor==5.1
 django-money==3.6.2
 django-phonenumber-field==9.0.0
 phonenumbers==9.0.44
+psycopg[binary]==3.3.9
 py-moneyed==3.0
 python-stdnum==2.2
 sqlparse==0.6.1
