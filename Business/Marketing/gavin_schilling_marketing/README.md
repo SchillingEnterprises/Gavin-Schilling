@@ -24,6 +24,12 @@ python manage.py test
 
 Export the required variables from `.env.example` in your shell or container environment. Django does not automatically load `.env` files. `DJANGO_SECRET_KEY` must contain at least 50 characters and at least 5 distinct characters; generate a fresh value with `python -c 'import secrets; print(secrets.token_urlsafe(64))'`. Never put real credentials in the example file or Git.
 
+## Database modes
+
+Local development and automated CI use SQLite only when `DJANGO_DEBUG=true`. Set `DJANGO_DB_NAME` to a disposable path when you need an isolated database. When `DJANGO_DEBUG=false`, startup fails unless `DJANGO_DB_ENGINE=postgresql` (or `postgres`) and `DJANGO_DB_NAME`, `DJANGO_DB_USER`, `DJANGO_DB_PASSWORD`, and `DJANGO_DB_HOST` are configured. PostgreSQL connections default to certificate-verifying `DJANGO_DB_SSLMODE=verify-full`; `verify-ca` is also supported. The optional `DJANGO_DB_SSLROOTCERT`, `DJANGO_DB_PORT`, and `DJANGO_DB_CONN_MAX_AGE` settings are documented in `.env.example`. The pinned Psycopg 3 driver is installed from the repository-root requirements.
+
+Django 6.1 supports PostgreSQL 15 and higher. This startup policy does not make the prototype production-approved; deployment, privacy, authentication, backup, monitoring, and operational requirements remain separately outstanding.
+
 ## Local-development container
 
 Build from the repository root so the project retains its documented path layout:
