@@ -56,11 +56,19 @@ jobs:
         env:
           DJANGO_DEBUG: "false"
           DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+          DJANGO_DB_ENGINE: postgresql
+          DJANGO_DB_NAME: marketing-ci-security
+          DJANGO_DB_USER: ci-security-check
+          DJANGO_DB_PASSWORD: ci-only-not-used
+          DJANGO_DB_HOST: db.example.test
+          DJANGO_DB_SSLMODE: verify-full
           DJANGO_SECURE_SSL_REDIRECT: "true"
           DJANGO_SESSION_COOKIE_SECURE: "true"
           DJANGO_CSRF_COOKIE_SECURE: "true"
           DJANGO_HSTS_SECONDS: "0"
-        run: python manage.py check --deploy --fail-level ERROR
+        # Limit this check to deployment-security tags so it validates settings
+        # without opening a connection to the intentionally synthetic DB host.
+        run: python manage.py check --deploy --tag security --fail-level ERROR
       - name: Check migration consistency
         working-directory: Business/Marketing/gavin_schilling_marketing
         run: python manage.py makemigrations --check --dry-run
