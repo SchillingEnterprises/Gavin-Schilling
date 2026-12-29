@@ -1,35 +1,30 @@
+/**
+ * Bootstrap navbar accordion behavior on smaller screens: closing a parent
+ * dropdown hides its submenus, and submenu parent links toggle instead of
+ * navigating. DOM hooks (.navbar .dropdown, .dropdown-menu a, .submenu) and
+ * the <992px breakpoint are unchanged.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.innerWidth >= 992) return;
 
-document.addEventListener("DOMContentLoaded", function(){
-// make it as accordion for smaller screens
-if (window.innerWidth < 992) {
-
-  // close all inner dropdowns when parent is closed
-  document.querySelectorAll('.navbar .dropdown').forEach(function(everydropdown){
-    everydropdown.addEventListener('hidden.bs.dropdown', function () {
-      // after dropdown is hidden, then find all submenus
-        this.querySelectorAll('.submenu').forEach(function(everysubmenu){
-          // hide every submenu as well
-          everysubmenu.style.display = 'none';
-        });
-    })
+  // Close all inner dropdowns when a parent dropdown is closed.
+  document.querySelectorAll(".navbar .dropdown").forEach((dropdown) => {
+    dropdown.addEventListener("hidden.bs.dropdown", () => {
+      dropdown.querySelectorAll(".submenu").forEach((submenu) => {
+        submenu.style.display = "none";
+      });
+    });
   });
 
-  document.querySelectorAll('.dropdown-menu a').forEach(function(element){
-    element.addEventListener('click', function (e) {
-        let nextEl = this.nextElementSibling;
-        if(nextEl && nextEl.classList.contains('submenu')) {
-          // prevent opening link if link needs to open dropdown
-          e.preventDefault();
-          if(nextEl.style.display == 'block'){
-            nextEl.style.display = 'none';
-          } else {
-            nextEl.style.display = 'block';
-          }
-
-        }
+  document.querySelectorAll(".dropdown-menu a").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const nextElement = link.nextElementSibling;
+      if (nextElement?.classList.contains("submenu")) {
+        // Prevent opening the link when it needs to open a dropdown.
+        event.preventDefault();
+        nextElement.style.display =
+          nextElement.style.display === "block" ? "none" : "block";
+      }
     });
-  })
-}
-// end if innerWidth
+  });
 });
-// DOMContentLoaded  end

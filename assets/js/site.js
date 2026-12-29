@@ -59,7 +59,7 @@
       });
 
       navigation.addEventListener("click", (event) => {
-        if (event.target.closest("a")) {
+        if (event.target instanceof Element && event.target.closest("a")) {
           navigation.classList.remove("is-open");
           menuButton.setAttribute("aria-expanded", "false");
         }
@@ -103,11 +103,16 @@
       status.setAttribute("role", "status");
       status.setAttribute("aria-live", "polite");
 
+      // Lowercase card text once instead of on every keystroke.
+      const searchableCards = cards.map((card) => ({
+        card,
+        text: card.textContent.toLocaleLowerCase(),
+      }));
       const updateResults = () => {
         const query = input.value.trim().toLocaleLowerCase();
         let visibleCount = 0;
-        for (const card of cards) {
-          const matches = card.textContent.toLocaleLowerCase().includes(query);
+        for (const { card, text } of searchableCards) {
+          const matches = text.includes(query);
           card.hidden = !matches;
           if (matches) visibleCount += 1;
         }

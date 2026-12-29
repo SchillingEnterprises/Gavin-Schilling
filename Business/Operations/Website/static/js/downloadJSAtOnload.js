@@ -1,9 +1,17 @@
+/**
+ * Lazily load defer.js after page load. `downloadJSAtOnload` stays a global
+ * for any inline callers; the legacy attachEvent/onload fallbacks are gone
+ * because every supported browser has addEventListener.
+ */
 function downloadJSAtOnload() {
-    var element = document.createElement("script");
-    element.src = "defer.js";
-    document.body.appendChild(element);
+  const element = document.createElement("script");
+  element.src = "defer.js";
+  element.defer = true;
+  document.body.append(element);
 }
 
-if (window.addEventListener) window.addEventListener("load", downloadJSAtOnload, false);
-else if (window.attachEvent) window.attachEvent("onload", downloadJSAtOnload);
-else window.onload = downloadJSAtOnload;
+if (document.readyState === "complete") {
+  downloadJSAtOnload();
+} else {
+  window.addEventListener("load", downloadJSAtOnload, { once: true });
+}
