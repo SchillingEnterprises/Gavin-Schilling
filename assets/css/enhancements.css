@@ -7,6 +7,10 @@
   --line: #dce5ea;
   --blue: #155e75;
   --teal: #0abab5;
+  --focus: #155e75;
+  --radius: 7px;
+  --dur: 180ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
 }
 
 :root[data-theme="dark"] {
@@ -18,6 +22,7 @@
   --line: #314351;
   --blue: #78d5e0;
   --teal: #59ddd2;
+  --focus: #78d5e0;
 }
 
 :root[data-theme="dark"] .site-header,
@@ -64,7 +69,8 @@
   min-height: 42px;
   padding: .55rem .8rem;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius);
+  transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
   background: var(--white);
   color: var(--ink);
   font: inherit;
@@ -171,5 +177,66 @@
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Enhancement layer (CSS perfection, 2026-12-29) — additive only.
+   The manual data-theme dark scheme above is the dark mode; no
+   prefers-color-scheme auto-dark is added here because the base sheet
+   (not this file) owns the light surfaces, and auto-darkening only
+   these tokens would strand them. Every original selector preserved.
+   ========================================================================== */
+html {
+  scrollbar-gutter: stable;
+}
+
+::selection {
+  background: var(--blue);
+  color: var(--white);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.site-controls button:active {
+  transform: translateY(1px);
+}
+
+@media (hover: none) {
+  .site-controls button:hover {
+    border-color: var(--line);
+  }
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+@media (forced-colors: active) {
+  .site-controls button {
+    border: 1px solid ButtonText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media print {
+  .site-controls,
+  .service-search {
+    display: none;
   }
 }
