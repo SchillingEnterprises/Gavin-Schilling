@@ -1,18 +1,47 @@
+/* ==========================================================================
+   Legacy business-site stylesheet — perfected 2026-12-29.
+   Design tokens, fluid type, logical properties, AA contrast,
+   focus-visible, reduced motion, dark scheme, container query.
+   Every original selector/hook is preserved (incl. .async-hide,
+   the Google Tag Manager anti-flicker hook — do not remove).
+   ========================================================================== */
+:root {
+	color-scheme: light;
+	--paper: #ffffff;
+	--ink: #1d2129;
+	--brand: #0abab5;          /* decorative teal (fills, not text) */
+	--brand-ink: #05302e;      /* AA text on --brand (5.93:1) */
+	--accent-ink: #b23c17;     /* was #ffa089 on white, 1.97:1 -> 5.91:1 */
+	--alert-ink: #c81e00;      /* was #ff2400 on white, 3.82:1 -> 5.77:1 */
+	--gold-ink: #7a5c00;       /* was gold on white, ~1.4:1 -> 6.25:1 */
+	--crumb: #f0ead6;
+	--focus: #155e75;
+	--dur: 200ms;
+	--ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
 body,
 html {
-	height: 100%;
+	block-size: 100%;
+}
+
+body {
+	background: var(--paper);
+	color: var(--ink);
 }
 
 .async-hide{opacity:0 !important}
 
 body>article>header>a {
-	color: #ffa089;
+	color: var(--accent-ink);
 	font-family: Tangerine, Katibeh, cursive;
 	text-shadow: 2px 2px #fff;
 }
 
 body>article>header>a>center>h1 {
-	font-size: 72px;
+	font-size: clamp(2.5rem, 8vw, 4.5rem);
+	line-height: 1.1;
+	text-wrap: balance;
 }
 
 .carousel,.item,.active{
@@ -24,7 +53,7 @@ body>article>header>a>center>h1 {
 }
 
 a>figcaption {
-	font-size: 18px
+	font-size: 1.125rem;
 }
 
 /* a>img {
@@ -43,27 +72,27 @@ body>article>footer>details>aside>div {
 }
 
 body>footer>nav>a {
-	color: #ff2400;
+	color: var(--alert-ink);
 }
 
 .breadcrumb {
-	background-color: #f0ead6;
+	background-color: var(--crumb);
 	font-family: 'Poiret One', Katibeh, Tangerine, cursive;
 }
 
 .container {
-	margin: 0 auto;
-	max-width: 800px;
+	margin-inline: auto;
+	max-inline-size: 800px;
 	position: relative;
 }
 
 .container .content {
 	background: #000;
 	background: rgba(0, 0, 0, .5);
-	bottom: 0;
+	inset-block-end: 0;
 	color: #f1f1f1;
 	position: absolute;
-	width: 100%;
+	inline-size: 100%;
 }
 
 figcaption {
@@ -72,18 +101,19 @@ figcaption {
 }
 
 .jumbotron {
-	background-color: #0abab5;
+	background-color: var(--brand);
+	color: var(--brand-ink);
 }
 
 .lead {
-	color: gold;
+	color: var(--gold-ink);
 	font-family: Tangerine, 'Poiret One', Katibeh, cursive;
 }
 
 .box {
     position:absolute;
-	top: 50%;
-	left: 50%;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
 	transform: translateX(-50%) translateY(-50%);
 	display:flex;
 	justify-content:center;
@@ -99,28 +129,28 @@ figcaption {
     color: #f3f1f1;
 }
 body > div > header > a > img {
-    height: auto;
-    max-width: 25%;
+    block-size: auto;
+    max-inline-size: 25%;
 }
 
 body > div > header > a > img.center {
     display: block;
-    margin-left: auto;
-    margin-right: auto;
+    margin-inline: auto;
 }
 
 h2.lead {
-    font-size: 32px;
+    font-size: clamp(1.5rem, 4vw, 2rem);
     text-align: center;
 }
 
 #carouselExampleFade img {
-	width:auto;
-	max-height:360px;
+	inline-size: auto;
+	max-block-size: 360px;
 }
 
 body > nav > div.container-fluid {
-	background-color: #0abab5;
+	background-color: var(--brand);
+	color: var(--brand-ink);
 }
 
 
@@ -130,10 +160,10 @@ body > nav > div.container-fluid {
 	.nav-item .submenu{
 		display: none;
 		position: absolute;
-		left:100%; top:-7px;
+		inset-inline-start: 100%; inset-block-start: -7px;
 	}
 	.nav-item .submenu-left{
-		right:100%; left:auto;
+		inset-inline-end: 100%; inset-inline-start: auto;
 	}
 	.dropdown-menu > li:hover{ background-color: #f1f1f1 }
 	.dropdown-menu > li:hover > .submenu{ display: block; }
@@ -143,7 +173,95 @@ body > nav > div.container-fluid {
 /* ============ small devices ============ */
 @media (max-width: 991px) {
   .dropdown-menu .dropdown-menu{
-      margin-left:0.7rem; margin-right:0.7rem; margin-bottom: .5rem;
+      margin-inline: 0.7rem; margin-block-end: .5rem;
   }
 }
 /* ============ small devices .end// ============ */
+/* Enhancement layer — additive only. */
+html {
+	scrollbar-gutter: stable;
+}
+
+::selection {
+	background: var(--brand);
+	color: var(--brand-ink);
+}
+
+:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+
+a {
+	transition: color var(--dur) var(--ease-out);
+}
+
+p,
+li {
+	text-wrap: pretty;
+}
+
+img,
+svg,
+video {
+	max-inline-size: 100%;
+}
+
+/* The overlay caption stops covering the image in narrow containers;
+   the viewport behaviour above is unchanged as fallback. */
+.container {
+	container-type: inline-size;
+	container-name: legacy-container;
+}
+
+@container legacy-container (max-width: 34rem) {
+	.container .content {
+		position: static;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--paper: #12161c;
+		--ink: #e8ecf1;
+		--accent-ink: #ffb59d;
+		--alert-ink: #ff9d8a;
+		--gold-ink: #ffd970;
+		--crumb: #232a33;
+		--focus: #78d5e0;
+	}
+
+	.dropdown-menu > li:hover {
+		background-color: #232a33;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .01ms !important;
+	}
+}
+
+@media (forced-colors: active) {
+	:focus-visible {
+		outline-color: Highlight;
+	}
+}
+
+@media print {
+	body > footer > nav,
+	.carousel {
+		display: none;
+	}
+
+	body {
+		background: #fff;
+		color: #000;
+	}
+}
